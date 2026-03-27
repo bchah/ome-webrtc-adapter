@@ -1,0 +1,78 @@
+# OvenMediaEngine WebRTC Adapter Configuration
+# This file defines settings for streaming to OvenMediaEngine via WebRTC
+
+ome:
+  # WebSocket URL to OvenMediaEngine signaling server
+  # Format: ws://[host]:[port]/app/[app_name]/stream/[stream_name]
+  # or: wss://[host]:[port]/app/[app_name]/stream/[stream_name] for TLS
+  url: "ws://192.168.0.160:58333/app/stream?direction=send"
+  
+  # Connection timeout in seconds
+  timeout: 10
+
+ffmpeg:
+  # Input source - can be:
+  # - File path: /path/to/video.mp4
+  # - HTTP URL: https://example.com/stream.m3u8
+  # - RTMP URL: rtmp://source/app/stream
+  # - Device: /dev/video0 (Linux) or GStreamer format
+  input: "teststream.mp4"
+  
+  # Video codec settings
+  video:
+    copy: false                # Pass video through without re-encoding (stream copy)
+    # When copy: true, the following settings are ignored since no re-encoding occurs
+    codec: "libx264"          # libx264, libx265, libvpx
+    bitrate: "2500k"
+    width: 1280
+    height: 720
+    fps: 30
+    preset: "veryfast"
+    profile: "baseline"
+  
+  # Audio codec settings
+  audio:
+    copy: false              # Pass audio through without re-encoding (source must be OPUS if this is set to true)
+    # When copy: true, the following settings are ignored since no re-encoding occurs
+    codec: "libopus"          # MUST use libopus
+    bitrate: "128k"           # Target bitrate
+    sample_rate: 48000        # Audio sample rate (Hz)
+    channels: 2               # 1 (mono) or 2 (stereo)
+  
+  # Process settings
+  process:
+    log_level: "warning"      # FFmpeg log level: quiet, panic, fatal, error, warning, info, verbose, debug
+    buffer_size: "4M"         # Buffer size for input streams
+    thread_queue_size: 512    # Thread queue size for input
+
+ice:
+  # ICE gathering timeout in seconds
+  # How long to wait for ICE candidates before sending answer
+  gather_timeout: 3
+  
+  # Candidate filtering
+  filtering:
+    # Only include host candidates (disable reflexive/relay)
+    host_only: false
+    
+    # Filter by address type
+    address_types:
+      ipv4: true
+      ipv6: false           # Disable IPv6 if not needed
+    
+    # STUN servers for reflexive candidates (optional)
+    stun_servers:
+      # - "stun:stun.l.google.com:19302"
+      # - "stun:stun1.l.google.com:19302"
+    
+    # TURN servers for relay candidates (optional)
+    turn_servers:
+      # - urls:
+      #     - "turn:turnserver.example.com"
+      #   username: "user"
+      #   credential: "pass"
+
+# Statistics options
+stats:
+  # Include detailed connection stats
+  detailed: false
